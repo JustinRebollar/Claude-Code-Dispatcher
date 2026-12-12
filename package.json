@@ -9,7 +9,7 @@
   },
   "scripts": {
     "standalone": "tsx src/standalone.ts",
-    "channel": "tsx src/channel.ts",
+    "channel": "node dist/channel.js",
     "smoke": "tsx src/smoke.ts",
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",

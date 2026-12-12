@@ -37,6 +37,22 @@ Logs go to stderr and `logs/voice.log`. The file gets debug detail, including co
 | `tts_first_audio_ms` | Kokoro time to the first sentence of audio |
 | `end_to_reply_ms` | end of your speech → reply starts playing |
 
+## Use with Claude Code (checkpoint 2)
+One-time registration, at user scope so it loads from any project folder:
+```sh
+npm run build
+claude mcp add --scope user voice -- \
+  /Users/justinrebollar/.local/share/fnm/aliases/default/bin/node \
+  /Users/justinrebollar/projects/voice-dispatcher/dist/channel.js
+```
+Start Claude Code with the Discord text channel and this voice channel, from any project folder:
+```sh
+VOICE_CHANNEL=1 claude --channels plugin:discord@claude-plugins-official --dangerously-load-development-channels server:voice
+```
+Choose "I am using this for local development" at the prompt. Sessions started without `VOICE_CHANNEL=1` still spawn the server, but it stays inert: no bot, no models, no tools. Run only one voice session at a time, because a second one finds the whisper port taken and its `speak` reports the error.
+
+After editing `src/`, run `npm run build`; the next Claude Code session picks it up.
+
 ## Commands
 | say | when | effect |
 |---|---|---|

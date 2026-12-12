@@ -77,12 +77,12 @@ export class Session {
   }
 
   /** A reply to speak (from the echo dispatcher or Claude's speak tool). Resolves when playback starts. */
-  reply(chatId: string, text: string, progress: boolean): Promise<string> {
+  reply(chatId: string, text: string, progress: boolean, logText?: string): Promise<string> {
     const rec = this.records.get(chatId);
     if (rec && !progress) rec.repliedAt ??= Date.now();
     if (!rec) log.warn('reply for unknown chat_id; speaking anyway', { chatId });
     return new Promise<string>((resolve) => {
-      const r = this.flow.handle({ type: 'reply', chatId, text, progress, notify: resolve });
+      const r = this.flow.handle({ type: 'reply', chatId, text, progress, logText, notify: resolve });
       if (r === 'queued') {
         log.info('reply queued until the user finishes talking', { chatId, state: this.flow.state });
         resolve('queued: the user is talking; it will be spoken when they finish');
@@ -161,12 +161,13 @@ export class Session {
 
   private async speak(r: SpokenReply): Promise<void> {
     const rec = this.records.get(r.chatId);
+    const said = r.logText ?? r.text;
     void this.d.postLog(
       r.progress
-        ? `⏳ ${r.text}`
+        ? `⏳ ${said}`
         : rec
-          ? `🎙️ **You:**\n${quote(rec.prompt)}\n🔊 **Claude:**\n${quote(r.text)}`
-          : `🔊 **Claude:**\n${quote(r.text)}`,
+          ? `🎙️ **You:**\n${quote(rec.prompt)}\n🔊 **Claude:**\n${quote(said)}`
+          : `🔊 **Claude:**\n${quote(said)}`,
     );
 
     if (!this.d.voice.ready) {

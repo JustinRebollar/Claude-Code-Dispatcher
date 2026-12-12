@@ -43,3 +43,15 @@ Short log of choices and why. Newest at the bottom.
 - **Models load before Discord login**, so the bot never joins a call it cannot serve.
 - **No `process.exit()` on shutdown.** onnxruntime-node aborts with "mutex lock failed" on a hard exit; letting the event loop drain exits cleanly. A 5 s fallback forces exit if something hangs.
 - **Sender gating by user ID in the receiver**, before decoding: other users' audio is never subscribed to.
+
+## Checkpoint 2: channel server
+- **Server name `voice`**, so Claude Code tags events `source="voice"` and the tool shows up as `mcp__voice__speak`. Meta also carries `source: "voice"` as specified; the value matches the server name, so there is no conflict.
+- **Registered at user scope with absolute paths** (`claude mcp add --scope user voice -- <fnm default node> <repo>/dist/channel.js`). `server:voice` in `--dangerously-load-development-channels` resolves user-scope servers: verified in Claude Code 2.1.346's debug log ("Channel notifications registered").
+- **Gated by `VOICE_CHANNEL=1` in the launching shell.** A user-scope server is spawned by every Claude Code session. Without the gate, every `claude` anywhere would load the models, log the bot in and join your call. Without the variable the server is inert: no tools, about 300 ms to start, exits with the session. The variable is not read from `.env` on purpose.
+- **No `MCP_PROTOCOL_NEGOTIATION`.** That variable is read by Claude Code and changes the handshake for every server. Our SDK (1.32.2) tops out at protocol 2025-11-25, so Claude Code classes it "legacy" and registers it as a channel (confirmed in the debug log). Revisit if the SDK is upgraded to one that speaks 2026-07-28.
+- **Compiled `dist/`, not tsx.** Claude Code starts the server with the cwd of whatever project you are in; a tsx loader resolved from cwd would fail there. Run `npm run build` after changing `src/`.
+- **MCP connects first, the bot starts in the background**, so the handshake never waits on models or Discord login (about 2 s). A `speak` call during startup waits for it; if startup failed, `speak` returns the error.
+- **`speak(chat_id, text, progress?)`.** The `progress` flag is an addition: a progress line keeps the working tick going, the final reply stops it. The tool returns once playback starts (or says it was queued because you are talking), with a 20 s fallback so Claude is never blocked on audio.
+- **Length guard: 120 words.** Longer text is cut at a sentence boundary for speech, the full text goes to the log channel, and the tool result tells Claude to keep it short. The instructions ask for about 40 words.
+- **No permission relay over voice.** Anyone who can be heard in the call could approve tool use, and a spoken "yes" cannot authenticate you. Approvals stay in the terminal (or the Discord text channel, which gates by user ID).
+- **stderr is warn-and-up in channel mode.** Claude Code files every stderr line from a server under `[ERROR]` in its debug log; `logs/voice.log` still gets everything.

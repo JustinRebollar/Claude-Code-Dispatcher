@@ -25,6 +25,8 @@ export interface Reply {
   chatId: string;
   text: string;
   progress: boolean;
+  /** Full text for the log channel when the spoken text was shortened. */
+  logText?: string;
   /** Optional callback the session uses to tell the caller what became of this reply. */
   notify?: (status: string) => void;
 }
