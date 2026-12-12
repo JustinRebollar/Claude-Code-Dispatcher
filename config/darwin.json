@@ -1,0 +1,16 @@
+{
+  "whisper": {
+    "bin": "vendor/whisper.cpp/build/bin/whisper-server",
+    "model": "models/ggml-large-v3-turbo-q5_0.bin",
+    "host": "127.0.0.1",
+    "port": 8178,
+    "args": ["-t", "8", "-l", "en", "-nt", "-fa"],
+    "prompt": "Hey Claude.",
+    "startupTimeoutMs": 120000
+  },
+  "tts": {
+    "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+    "dtype": "fp32",
+    "device": "cpu"
+  }
+}

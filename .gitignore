@@ -1,0 +1,9 @@
+node_modules/
+dist/
+logs/
+models/
+vendor/
+.tools/
+.env
+*.log
+.DS_Store
