@@ -12,7 +12,7 @@ mkdirSync(dirname(LOG_FILE), { recursive: true });
 type Level = 'debug' | 'info' | 'warn' | 'error';
 const ORDER: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 const fileMin = ORDER.debug;
-const stderrMin = ORDER[(process.env.LOG_LEVEL as Level) in ORDER ? (process.env.LOG_LEVEL as Level) : 'info'];
+let stderrMin = ORDER[(process.env.LOG_LEVEL as Level) in ORDER ? (process.env.LOG_LEVEL as Level) : 'info'];
 
 function fmtFields(fields?: Record<string, unknown>): string {
   if (!fields) return '';
@@ -34,6 +34,11 @@ function write(level: Level, tag: string, msg: string, fields?: Record<string, u
     }
   }
   if (ORDER[level] >= stderrMin) process.stderr.write(line);
+}
+
+/** Change stderr verbosity unless LOG_LEVEL was set explicitly. The log file always gets debug. */
+export function setDefaultStderrLevel(level: Level): void {
+  if (!process.env.LOG_LEVEL) stderrMin = ORDER[level];
 }
 
 export interface Logger {
