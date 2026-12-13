@@ -55,3 +55,6 @@ Short log of choices and why. Newest at the bottom.
 - **Length guard: 120 words.** Longer text is cut at a sentence boundary for speech, the full text goes to the log channel, and the tool result tells Claude to keep it short. The instructions ask for about 40 words.
 - **No permission relay over voice.** Anyone who can be heard in the call could approve tool use, and a spoken "yes" cannot authenticate you. Approvals stay in the terminal (or the Discord text channel, which gates by user ID).
 - **stderr is warn-and-up in channel mode.** Claude Code files every stderr line from a server under `[ERROR]` in its debug log; `logs/voice.log` still gets everything.
+
+## Build vs. reuse
+- **Built custom instead of adopting Claude Code's `/voice` or an existing Discord voice bot** (Papercup, Jarvis Voice, broca-machina, OpenClaw discord-voice). None of them joins the Claude Code session you already have open as a channel, ends a prompt on a spoken phrase instead of a pause, and keeps speech on this machine on the subscription. Comparison and ideas worth borrowing: [ARCHITECTURE.md](ARCHITECTURE.md#why-build-this-instead-of-using-an-existing-tool).
